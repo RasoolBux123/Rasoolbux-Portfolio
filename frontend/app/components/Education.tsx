@@ -12,18 +12,21 @@ export default function Education({ data }: { data: Profile | null }) {
 
   if (education.length === 0 && certificates.length === 0) return null; // hide the whole section
 
+  // with 0-1 certificate the education card stretches to the same height; with more it keeps its own size
+  const stretch = certificates.length <= 1;
+
   return (
     <section id="education" className="mx-auto max-w-6xl scroll-mt-24 px-5 pt-28">
       <SectionTitle title="Education & Certificates" subtitle="Where I studied and what I have completed." />
 
-      <div className="mt-10 grid gap-10 md:grid-cols-2">
+      <div className={`mt-10 grid gap-10 md:grid-cols-2 ${stretch ? "" : "md:items-start"}`}>
         {/* ---------- education ---------- */}
         {education.length > 0 && (
           <div className="flex flex-col">
             <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-indigo-300">
               <GraduationCap size={16} /> Education
             </h3>
-            <div className="flex flex-1 flex-col gap-4">
+            <div className={`flex flex-col gap-4 ${stretch ? "flex-1" : ""}`}>
               {education.map((e, i) => (
                 <motion.div
                   key={e.degree + e.school}
@@ -31,7 +34,7 @@ export default function Education({ data }: { data: Profile | null }) {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-40px" }}
                   transition={{ duration: 0.45, delay: i * 0.1 }}
-                  className="flex flex-1 flex-col rounded-2xl border border-white/15 bg-white/5 p-5 backdrop-blur-xl"
+                  className={`flex flex-col rounded-2xl border border-white/15 bg-white/5 p-5 backdrop-blur-xl ${stretch ? "flex-1" : ""}`}
                 >
                   <div className="mb-3 flex items-center justify-between">
                     <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-indigo-300/40 bg-indigo-500/20 text-indigo-200">
