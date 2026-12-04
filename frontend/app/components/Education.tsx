@@ -19,11 +19,11 @@ export default function Education({ data }: { data: Profile | null }) {
       <div className="mt-10 grid gap-10 md:grid-cols-2">
         {/* ---------- education ---------- */}
         {education.length > 0 && (
-          <div>
+          <div className="flex flex-col">
             <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-indigo-300">
               <GraduationCap size={16} /> Education
             </h3>
-            <div className="space-y-4">
+            <div className="flex flex-1 flex-col gap-4">
               {education.map((e, i) => (
                 <motion.div
                   key={e.degree + e.school}
@@ -31,12 +31,21 @@ export default function Education({ data }: { data: Profile | null }) {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-40px" }}
                   transition={{ duration: 0.45, delay: i * 0.1 }}
-                  className="rounded-2xl border border-white/15 bg-white/5 p-5 backdrop-blur-xl"
+                  className="flex flex-1 flex-col rounded-2xl border border-white/15 bg-white/5 p-5 backdrop-blur-xl"
                 >
+                  <div className="mb-3 flex items-center justify-between">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-indigo-300/40 bg-indigo-500/20 text-indigo-200">
+                      <GraduationCap size={20} />
+                    </div>
+                    {e.period && (
+                      <span className="rounded-full border border-indigo-300/40 bg-indigo-500/15 px-2.5 py-0.5 text-[11px] text-indigo-200">
+                        {e.period}
+                      </span>
+                    )}
+                  </div>
                   <h4 className="font-semibold">{e.degree}</h4>
                   <p className="mt-1 text-sm text-gray-300">{e.school}</p>
-                  {e.period && <p className="mt-1 text-xs text-indigo-300">{e.period}</p>}
-                  {e.detail && <p className="mt-2 text-sm text-gray-400">{e.detail}</p>}
+                  {e.detail && <p className="mt-auto pt-4 text-sm text-gray-400">{e.detail}</p>}
                 </motion.div>
               ))}
             </div>
@@ -45,11 +54,11 @@ export default function Education({ data }: { data: Profile | null }) {
 
         {/* ---------- certificates ---------- */}
         {certificates.length > 0 && (
-          <div className={education.length === 0 ? "md:col-span-2" : ""}>
+          <div className={`flex flex-col ${education.length === 0 ? "md:col-span-2" : ""}`}>
             <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-indigo-300">
               <Award size={16} /> Certificates
             </h3>
-            <div className={`grid gap-4 ${education.length === 0 ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2"}`}>
+            <div className={`grid flex-1 gap-4 ${education.length === 0 ? "sm:grid-cols-2 lg:grid-cols-3" : "grid-cols-1"}`}>
               {certificates.map((c, i) => (
                 <motion.div
                   key={c.id}
@@ -59,15 +68,17 @@ export default function Education({ data }: { data: Profile | null }) {
                   transition={{ duration: 0.45, delay: i * 0.1 }}
                   className="flex flex-col rounded-2xl border border-white/15 bg-white/5 p-5 backdrop-blur-xl"
                 >
-                  <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-indigo-300/40 bg-indigo-500/20 text-indigo-200">
-                    <Award size={20} />
+                  <div className="mb-3 flex items-center justify-between">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-indigo-300/40 bg-indigo-500/20 text-indigo-200">
+                      <Award size={20} />
+                    </div>
+                    <span className="rounded-full border border-emerald-300/40 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] text-emerald-300">
+                      Completed
+                    </span>
                   </div>
-                  <span className="mb-2 w-fit rounded-full border border-emerald-300/40 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] text-emerald-300">
-                    Completed
-                  </span>
                   <h4 className="font-semibold">{c.title}</h4>
                   {(c.issuer || c.year) && (
-                    <p className="mt-1 text-xs text-gray-400">{[c.issuer, c.year].filter(Boolean).join(" · ")}</p>
+                    <p className="mt-1 text-sm text-gray-300">{[c.issuer, c.year].filter(Boolean).join(" · ")}</p>
                   )}
                   {c.image && (
                     <a
