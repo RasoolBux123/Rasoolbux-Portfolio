@@ -1,23 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { Award, GraduationCap, X } from "lucide-react";
+import { motion } from "framer-motion";
+import { Award, ExternalLink, GraduationCap } from "lucide-react";
 import SectionTitle from "./SectionTitle";
 import { assetUrl } from "../lib/config";
-import type { Certificate, Profile } from "../lib/types";
+import type { Profile } from "../lib/types";
 
 export default function Education({ data }: { data: Profile | null }) {
   const education = data?.education ?? [];
   const certificates = data?.certificates ?? [];
-  const [open, setOpen] = useState<Certificate | null>(null); // certificate shown big
-
-  // Esc closes the big picture
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
 
   if (education.length === 0 && certificates.length === 0) return null; // hide the whole section
 
@@ -60,70 +51,40 @@ export default function Education({ data }: { data: Profile | null }) {
             </h3>
             <div className={`grid gap-4 ${education.length === 0 ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2"}`}>
               {certificates.map((c, i) => (
-                <motion.button
+                <motion.div
                   key={c.id}
-                  type="button"
-                  disabled={!c.image}
-                  onClick={() => c.image && setOpen(c)}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-40px" }}
                   transition={{ duration: 0.45, delay: i * 0.1 }}
-                  whileHover={c.image ? { y: -4 } : undefined}
-                  className={`overflow-hidden rounded-2xl border border-white/15 bg-white/5 text-left backdrop-blur-xl ${c.image ? "cursor-zoom-in" : "cursor-default"}`}
+                  className="flex flex-col rounded-2xl border border-white/15 bg-white/5 p-5 backdrop-blur-xl"
                 >
-                  <div className="flex aspect-[4/3] items-center justify-center bg-white/5">
-                    {c.image ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={assetUrl(c.image)} alt={c.title} loading="lazy" className="h-full w-full object-cover" />
-                    ) : (
-                      <Award size={32} className="text-gray-500" />
-                    )}
+                  <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-indigo-300/40 bg-indigo-500/20 text-indigo-200">
+                    <Award size={20} />
                   </div>
-                  <div className="p-4">
-                    <h4 className="text-sm font-semibold">{c.title}</h4>
-                    {(c.issuer || c.year) && (
-                      <p className="mt-1 text-xs text-gray-400">{[c.issuer, c.year].filter(Boolean).join(" · ")}</p>
-                    )}
-                  </div>
-                </motion.button>
+                  <span className="mb-2 w-fit rounded-full border border-emerald-300/40 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] text-emerald-300">
+                    Completed
+                  </span>
+                  <h4 className="font-semibold">{c.title}</h4>
+                  {(c.issuer || c.year) && (
+                    <p className="mt-1 text-xs text-gray-400">{[c.issuer, c.year].filter(Boolean).join(" · ")}</p>
+                  )}
+                  {c.image && (
+                    <a
+                      href={assetUrl(c.image)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full border border-indigo-300/60 bg-indigo-500/20 px-4 py-1.5 text-sm text-indigo-200 transition hover:bg-indigo-500/40"
+                    >
+                      <ExternalLink size={14} /> View certificate
+                    </a>
+                  )}
+                </motion.div>
               ))}
             </div>
           </div>
         )}
       </div>
-
-      {/* big picture (click anywhere or press Esc to close) */}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setOpen(null)}
-            className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
-          >
-            <button
-              aria-label="Close"
-              onClick={() => setOpen(null)}
-              className="absolute right-4 top-4 rounded-full bg-white/10 p-2 hover:bg-white/20"
-            >
-              <X size={20} />
-            </button>
-            <motion.div
-              initial={{ scale: 0.92 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0.92 }}
-              onClick={(e) => e.stopPropagation()}
-              className="max-h-full max-w-4xl"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={assetUrl(open.image)} alt={open.title} className="max-h-[80vh] w-auto rounded-xl object-contain" />
-              <p className="mt-3 text-center text-sm text-gray-200">{open.title}</p>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </section>
   );
 }
